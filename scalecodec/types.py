@@ -1651,31 +1651,6 @@ class FixedLengthArray(ScaleType):
 
         return result
 
-    def process_encode(self, value):
-        data = ScaleBytes(bytearray())
-
-        value = value or []
-
-        if self.runtime_config.get_decoder_class(self.sub_type) is U8:
-            # u8 arrays are represented as hex-bytes (e.g. [u8; 3] as 0x123456)
-            if value[0:2] != '0x' or len(value[2:]) != self.element_count * 2:
-                raise ValueError('Value should start with "0x" and should be {} bytes long'.format(self.element_count))
-
-            return ScaleBytes(value)
-
-        else:
-
-            if not type(value) is list:
-                raise ValueError('Given value is not a list')
-
-            for element_value in value:
-                element_obj = self.runtime_config.create_scale_object(
-                    type_string=self.sub_type, metadata=self.metadata
-                )
-                data += element_obj.encode(element_value)
-
-            return data
-
 
 class GenericMultiAddress(Enum):
     type_mapping = [

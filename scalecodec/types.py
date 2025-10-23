@@ -945,36 +945,39 @@ class GenericAddress(ScaleType):
         self.account_length = None
         self.account_id = None
         self.account_index = None
-        self.account_idx = None
         super().__init__(data, **kwargs)
 
     def process(self):
-        self.account_length = self.get_next_bytes(1)
-
-        if self.account_length == b'\xff':
-            self.account_id = self.get_next_bytes(32).hex()
-            self.account_length = self.account_length.hex()
-
+        # Read the first byte to determine address type
+        first_byte = self.get_next_bytes(1)[0]
+        
+        if first_byte == 0xff:
+            # AccountId (32 bytes)
+            self.account_length = 'ff'
+            self.account_id = self.process_type('AccountId').value.replace('0x', '')
             return self.account_id
+        elif first_byte == 0xfe:
+            # AccountIndex as u16
+            self.account_length = 'fe'
+            self.account_index = self.process_type('u16').value
+            return self.account_index
+        elif first_byte == 0xfd:
+            # AccountIndex as u32
+            self.account_length = 'fd'
+            self.account_index = self.process_type('u32').value
+            return self.account_index
+        elif first_byte == 0xfc:
+            # AccountIndex as u64
+            self.account_length = 'fc'
+            self.account_index = self.process_type('u64').value
+            return self.account_index
         else:
-            if self.account_length == b'\xfc':
-                account_index = self.get_next_bytes(2)
-            elif self.account_length == b'\xfd':
-                account_index = self.get_next_bytes(4)
-            elif self.account_length == b'\xfe':
-                account_index = self.get_next_bytes(8)
-            else:
-                account_index = self.account_length
-
-            self.account_index = account_index.hex()
-            self.account_idx = int.from_bytes(account_index, byteorder='little')
-
-            self.account_length = self.account_length.hex()
-
+            # Single byte AccountIndex
+            self.account_length = None
+            self.account_index = first_byte
             return self.account_index
 
     def process_encode(self, value):
-
         if type(value) == str and value[0:2] != '0x':
             # Assume SS58 encoding address
             if len(value) >= 46:
@@ -986,17 +989,26 @@ class GenericAddress(ScaleType):
                 value = index_obj.encode(ss58_decode_account_index(value))
 
         if type(value) == str and value[0:2] == '0x' and len(value) == 66:
-            # value is AccountId
+            # value is AccountId (32 bytes)
             return ScaleBytes('0xff{}'.format(value[2:]))
         elif type(value) == int:
             # value is AccountIndex
-            raise NotImplementedError('Encoding of AccountIndex Adresses not supported yet')
+            if value < 2**8:
+                return ScaleBytes(bytearray([value]))
+            elif value < 2**16:
+                return ScaleBytes('0xfe') + ScaleBytes(value.to_bytes(2, 'little'))
+            elif value < 2**32:
+                return ScaleBytes('0xfd') + ScaleBytes(value.to_bytes(4, 'little'))
+            else:
+                return ScaleBytes('0xfc') + ScaleBytes(value.to_bytes(8, 'little'))
         else:
             raise ValueError('Value is in unsupported format, expected 32 bytes hex-string for AccountIds or int for AccountIndex')
 
     def serialize(self):
         if self.account_id:
-            return '0x{}'.format(self.value)
+            return self.account_id
+        elif self.account_index is not None:
+            return self.account_index
         else:
             return self.value
 

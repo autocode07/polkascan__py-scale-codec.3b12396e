@@ -98,14 +98,6 @@ class CompactU32(Compact):
 
     type_string = 'Compact<u32>'
 
-    def process(self):
-        self.process_compact_bytes()
-
-        if self.compact_length <= 4:
-            return int(int.from_bytes(self.compact_bytes, byteorder='little') / 4)
-        else:
-            return int.from_bytes(self.compact_bytes, byteorder='little')
-
     def process_encode(self, value):
 
         if value <= 0b00111111:
@@ -124,6 +116,14 @@ class CompactU32(Compact):
                     return ScaleBytes(bytearray(((bytes_length - 4) << 2 | 0b11).to_bytes(1, 'little') + value.to_bytes(bytes_length, 'little')))
             else:
                 raise ValueError('{} out of range'.format(value))
+
+    def process(self):
+        self.process_compact_bytes()
+
+        if self.compact_length <= 4:
+            return int(int.from_bytes(self.compact_bytes, byteorder='little') / 4)
+        else:
+            return int.from_bytes(self.compact_bytes, byteorder='little')
 
 
 class Option(ScaleType):

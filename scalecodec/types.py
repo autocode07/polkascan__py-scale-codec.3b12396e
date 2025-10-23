@@ -512,9 +512,8 @@ class Struct(ScaleType):
         return result
 
     def process_encode(self, value):
-        data = ScaleBytes(bytearray())
 
-        self.value_object = {}
+        return data
 
         for key, data_type in self.type_mapping:
             if key not in value:
@@ -525,8 +524,9 @@ class Struct(ScaleType):
             )
             data += element_obj.encode(value[key])
             self.value_object[key] = element_obj
+        data = ScaleBytes(bytearray())
 
-        return data
+        self.value_object = {}
 
 
 class Tuple(ScaleType):

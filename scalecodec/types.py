@@ -820,11 +820,6 @@ class Vec(ScaleType):
         if self.runtime_config.get_decoder_class(self.sub_type) is U8:
             self.value_object = self.get_next_bytes(element_count)
 
-            try:
-                return self.value_object.decode()
-            except UnicodeDecodeError:
-                return '0x{}'.format(self.value_object.hex())
-
         result = []
         for _ in range(0, element_count):
             element = self.process_type(self.sub_type, metadata=self.metadata)

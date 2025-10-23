@@ -365,11 +365,7 @@ class I16(ScaleType):
         return int.from_bytes(self.get_next_bytes(2), byteorder='little', signed=True)
 
     def process_encode(self, value):
-
-        if -32768 <= int(value) <= 32767:
-            return ScaleBytes(bytearray(int(value).to_bytes(2, 'little', signed=True)))
-        else:
-            raise ValueError('{} out of range for i16'.format(value))
+        pass
 
 
 class I32(ScaleType):

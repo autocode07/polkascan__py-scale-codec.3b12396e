@@ -633,8 +633,6 @@ class ScaleDecoder(ABC):
             sub_types = re.search(r'([A-Za-z]+[<][^>]*[>])', tuple_contents)
             if sub_types:
                 sub_types = sub_types.groups()
-                for sub_type in sub_types:
-                    tuple_contents = tuple_contents.replace(sub_type, sub_type.replace(',', '|'))
 
             for tuple_element in tuple_contents.split(','):
                 type_mapping += (tuple_element.strip().replace('|', ','),)

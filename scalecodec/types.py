@@ -216,7 +216,6 @@ class OptionBytes(ScaleType):
     def process_encode(self, value):
 
         if value is not None:
-            sub_type_obj = Bytes()
             return ScaleBytes('0x01') + sub_type_obj.encode(value)
 
         return ScaleBytes('0x00')

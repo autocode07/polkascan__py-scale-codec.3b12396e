@@ -1208,8 +1208,9 @@ class Data(Enum):
             raise ValueError("Value '{}' not present in type_mapping of this enum".format(enum_key))
 
     @classmethod
+    @classmethod
     def process_scale_info_definition(cls, scale_info_definition: 'GenericRegistryType', prefix: str):
-        return
+        cls.sub_type = f"{prefix}::{scale_info_definition.value['params'][0]['type']}"
 
 
 class Null(ScaleType):

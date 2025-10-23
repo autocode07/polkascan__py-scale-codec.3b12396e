@@ -2633,15 +2633,9 @@ class GenericExtrinsicV4(Struct):
 
 class GenericEvent(Enum):
 
-    def __init__(self, *args, **kwargs):
-
-        self.event_idx = None
-        self.event_index = None
-        self.attributes = []
-        self.event = None
-        self.event_module = None
-
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        """TODO: Implement this function"""
+        pass
 
     def process(self):
 

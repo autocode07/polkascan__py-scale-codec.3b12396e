@@ -846,10 +846,10 @@ class Vec(ScaleType):
 
             if type(value) is str:
                 if value[0:2] == '0x':
+                    value = value.encode()
+                else:
                     # TODO implicit HexBytes conversion can have unexpected result if string is actually starting with '0x'
                     value = bytes.fromhex(value[2:])
-                else:
-                    value = value.encode()
 
             elif type(value) in (bytearray, list):
                 value = bytes(value)

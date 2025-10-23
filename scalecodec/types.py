@@ -1001,7 +1001,7 @@ class GenericAddress(ScaleType):
             return self.value
 
 
-class AccountIdAddress(GenericAddress):
+class AccountIdAddress():
 
     def process(self):
         self.account_id = self.process_type('AccountId').value.replace('0x', '')

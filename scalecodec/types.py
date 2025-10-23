@@ -418,7 +418,7 @@ class I256(ScaleType):
 
     def process_encode(self, value):
 
-        if -2**256 <= int(value) <= 2**256-1:
+        if -2**256 <= int(value) <= 2-1:
             return ScaleBytes(bytearray(int(value).to_bytes(32, 'little', signed=True)))
         else:
             raise ValueError('{} out of range for i256'.format(value))
